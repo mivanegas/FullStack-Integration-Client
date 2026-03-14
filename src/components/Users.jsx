@@ -1,24 +1,17 @@
-import { useState, useEffect } from "react";
-import ListGroup from "react-bootstrap/ListGroup";
-import { Button } from "react-bootstrap";
-import axios from "axios";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { fetchUsers, deleteUser } from "../store/actions/user";
 
-function Users() {
-  const [users, setUsers] = useState([]);
+import ListGroup from "react-bootstrap/ListGroup";
+import Button from "react-bootstrap/Button";
+
+function Users({ setEditUser }) {
+  const users = useSelector((store) => store.user.data);
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    fetchUsers();
+    dispatch(fetchUsers());
   }, []);
-
-  async function fetchUsers() {
-    try {
-      const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT;
-      const res = await axios.get(`${API_ENDPOINT}/users`);
-      setUsers(res.data.data);
-    } catch (error) {
-      console.log("Error while fetching users", error);
-    }
-  }
 
   return (
     <>
@@ -34,10 +27,20 @@ function Users() {
               {user.name} | {user.email} | {user.age}
             </span>
             <div>
-              <Button variant="light" size="sm" className="ms-1">
+              <Button
+                variant="light"
+                size="sm"
+                className="ms-1"
+                onClick={() => setEditUser(user)}
+              >
                 🖋️
               </Button>
-              <Button variant="danger" size="sm" className="ms-1">
+              <Button
+                variant="danger"
+                size="sm"
+                className="ms-1"
+                onClick={() => dispatch(deleteUser(user._id))}
+              >
                 🗑️
               </Button>
             </div>

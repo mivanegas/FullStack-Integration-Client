@@ -1,31 +1,56 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "react-bootstrap/Button";
 import Form from "react-bootstrap/Form";
-import axios from "axios";
 
-function AddUser() {
+import { useDispatch } from "react-redux";
+import { addUser, updateUser } from "../store/actions/user";
+
+function AddUser({ editMode, editUser, resetToNormalMode }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [age, setAge] = useState("");
 
-  async function addUser() {
-    try {
-      const newUser = {
-        name,
-        email,
-        age,
-      };
-      const API_ENDPOINT = import.meta.env.VITE_API_ENDPOINT;
-      const res = await axios.post(`${API_ENDPOINT}/users`, newUser);
-      alert(res.data.message);
-    } catch (error) {
-      console.log("Error while creating user", error);
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (editUser) {
+      setName(editUser.name);
+      setAge(editUser.age);
     }
+  }, [editUser]);
+
+  async function add() {
+    const newUser = {
+      name,
+      email,
+      age,
+      password,
+    };
+    dispatch(addUser(newUser));
+    reset();
+  }
+
+  async function update() {
+    const existingUser = {
+      _id: editUser._id,
+      name,
+      age,
+    };
+    dispatch(updateUser(existingUser));
+    reset();
+    resetToNormalMode();
+  }
+
+  function reset() {
+    setName("");
+    setEmail("");
+    setAge("");
   }
 
   return (
     <div className="mt-5">
-      <h1 className="display-6">Add User</h1>
+      <h1 className="display-6">{!editMode ? "Add" : "Edit"} User</h1>
       <Form>
         <Form.Group className="mb-3">
           <Form.Label>Name</Form.Label>
@@ -36,16 +61,28 @@ function AddUser() {
             onChange={(e) => setName(e.target.value)}
           />
         </Form.Group>
-        <Form.Group className="mb-3">
-          <Form.Label>Email address</Form.Label>
-          <Form.Control
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </Form.Group>
-
+        {!editMode && (
+          <>
+            <Form.Group className="mb-3">
+              <Form.Label>Email</Form.Label>
+              <Form.Control
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </Form.Group>
+            <Form.Group className="mb-3">
+              <Form.Label>Password</Form.Label>
+              <Form.Control
+                type="password"
+                placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Form.Group>
+          </>
+        )}
         <Form.Group className="mb-3">
           <Form.Label>Age</Form.Label>
           <Form.Control
@@ -55,9 +92,12 @@ function AddUser() {
             onChange={(e) => setAge(e.target.value)}
           />
         </Form.Group>
-
-        <Button variant="dark" type="button" onClick={addUser}>
-          Add
+        <Button
+          variant="dark"
+          type="button"
+          onClick={() => (!editMode ? add() : update())}
+        >
+          {!editMode ? "Add" : "Update"}
         </Button>
       </Form>
     </div>
